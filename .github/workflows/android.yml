@@ -30,6 +30,12 @@ jobs:
         run: npm run copy-web
       - name: Protect code inside the app
         run: npm install --no-save terser@5 && cp ../scripts/proteggi.mjs ./proteggi.mjs && node proteggi.mjs www && rm proteggi.mjs
+      - name: Patch old plugins for the new Gradle (jcenter was shut down)
+        run: |
+          find node_modules -path '*/android/build.gradle' -not -path '*/node_modules/*/node_modules/*' | while read f; do
+            sed -i 's/jcenter()/mavenCentral()/g' "$f"
+          done
+          grep -rl "jcenter()" node_modules/*/android/build.gradle node_modules/@*/*/android/build.gradle 2>/dev/null || echo "no jcenter left"
       - name: Add Android platform
         run: npx cap add android
       - name: Permissions
