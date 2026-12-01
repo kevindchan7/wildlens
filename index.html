@@ -100,12 +100,23 @@ header.top .wrap{gap:10px}
 .fl{display:flex;flex-wrap:wrap;gap:8px 20px}.fl a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}.fl a:hover{text-decoration:underline}
 .fs{margin:0;font-size:13px;color:var(--mute);line-height:1.55}
 .lead{display:grid;gap:10px;margin-top:18px}.lead input,.lead select{font:inherit;padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:#1d2a22;width:100%}.lead .cons{display:flex;gap:8px;align-items:flex-start;font-size:14px;opacity:.9}.lead .cons input{width:20px;height:20px;flex:none;margin-top:2px}.lead .msg{min-height:1em;font-weight:600;margin:0}
+
+/* 1 dicembre: intestazione su telefono e bottoni dei moduli centrati */
+.langsel{display:none;position:relative;align-items:center;gap:5px;margin-left:auto;border:1.5px solid var(--line);border-radius:99px;padding:0 11px;min-height:38px;font:700 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.langsel select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+@media(max-width:560px){.langs{display:none}.langsel{display:inline-flex}header.top .wrap{gap:8px}.cta.sm{white-space:nowrap;flex:none}}
+@media(max-width:340px){.logo{font-size:18px}.cta.sm{padding:8px 10px;font-size:13px}}
+form.lead{display:grid;gap:10px}
+form.lead .cta{display:flex;justify-content:center;align-items:center;text-align:center;width:100%;min-height:52px;font-size:16px;font-weight:700;margin-top:4px}
+form.lead .cons{display:flex;gap:10px;align-items:flex-start;text-align:left}
+form.lead .cons input{flex:none;margin-top:3px;width:20px;height:20px}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
 <a class="logo" href="#top"><img src="icon.svg" alt="" width="34" height="34">Tent Mate</a>
 <div class="langs" role="group" aria-label="Language"><button data-l="it">IT</button><button data-l="en">EN</button><button data-l="es">ES</button><button data-l="fr">FR</button><button data-l="de">DE</button></div>
+<label class="langsel" aria-label="Language"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/></svg><span id="langCode">IT</span><select id="langSel"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
 <a class="cta sm" href="app/" data-t="open">Open the app</a>
 </div></header>
 
@@ -220,12 +231,13 @@ document.getElementById('wlIns').onsubmit=async e=>{e.preventDefault();const b=e
 document.getElementById('wlPar').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;const ok=await wlLead('partner',{org:document.getElementById('wpO').value.trim(),name:document.getElementById('wpN').value.trim(),email:document.getElementById('wpE').value.trim()});document.getElementById('wpN2').textContent=T[curL][ok?'okp':'err'];if(ok)e.target.reset();b.disabled=false};
 function setLang(l){if(!T[l])l='en';curL=l;if(['en','it','es','fr'].includes(l))store.set('ms-lang',l);store.set('ms-site-lang',l);for(const el of document.querySelectorAll('[data-ph]')){const v=T[l][el.dataset.ph];if(v)el.placeholder=v}document.documentElement.lang=l;const d=T[l];for(const el of document.querySelectorAll('[data-t]')){const k=el.dataset.t;if(d[k])el.textContent=d[k]}
 $('feat').innerHTML=d.F.map(f=>`<div class="fc reveal in"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[f[0]]}</svg></div><h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('');
-for(const b of document.querySelectorAll('.langs button'))b.setAttribute('aria-pressed',b.dataset.l===l)}
+for(const b of document.querySelectorAll('.langs button'))b.setAttribute('aria-pressed',b.dataset.l===l);const ls=document.getElementById('langSel');if(ls){ls.value=l;document.getElementById('langCode').textContent=l.toUpperCase()}}
 document.querySelector('.langs').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
 const nav=(navigator.language||'en').slice(0,2);setLang(store.get('ms-site-lang',null)||store.get('ms-lang',null)||(['it','es','de','fr'].includes(nav)?nav:'en'));
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.15}):null;
 for(const el of document.querySelectorAll('.reveal'))io?io.observe(el):el.classList.add('in');
 }
 </script>
+<script>document.getElementById('langSel').addEventListener('change',e=>setLang(e.target.value))</script>
 </body>
 </html>
